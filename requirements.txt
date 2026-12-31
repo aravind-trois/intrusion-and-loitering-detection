@@ -1,0 +1,10 @@
+# On a GPU machine install the CUDA build of torch first (see README, section 1), then:
+#   pip install -r requirements.txt
+torch>=2.1
+torchvision>=0.16
+ultralytics>=8.4.268      # YOLO26 and ByteTrack
+lap>=0.5.12               # used by ByteTrack
+numpy
+pyzmq
+opencv-python>=4.8        # ultralytics depends on this package
+pytest>=7                 # only for the tests

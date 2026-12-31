@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+output/
+
+# model weights (downloaded on first run)
+weights/*
+!weights/.gitkeep
+
+# input frames (keep the folder, ignore the content)
+data/frames/*
+!data/frames/.gitkeep

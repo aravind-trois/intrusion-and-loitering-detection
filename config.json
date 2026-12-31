@@ -1,0 +1,49 @@
+{
+  "_help": "Every key is explained in README.md section 3. Keys starting with an underscore are comments.",
+
+  "input": {
+    "endpoint": "ipc:///tmp/mdm_irm.sock"
+  },
+
+  "coordinates": "pixel",
+
+  "events": {
+    "person_intrusion": { "confidence": 0.5, "report_interval_s": 10, "clear_s": 3 },
+    "animal_intrusion": { "confidence": 0.4, "report_interval_s": 10, "clear_s": 3 },
+    "person_loitering": { "confidence": 0.4, "report_interval_s": 30, "clear_s": 3, "min_duration_s": 30, "grace_s": 3 }
+  },
+
+  "cameras": [
+    {
+      "id": "cam32",
+      "_note": "EXAMPLE polygons for 1920x1080. Replace them: see scripts/snapshot.py",
+      "person_intrusion": {
+        "rois": [ { "name": "restricted", "polygon": [[100, 500], [700, 500], [700, 1060], [100, 1060]] } ]
+      },
+      "animal_intrusion": {
+        "rois": [ { "name": "road", "polygon": [[0, 400], [1919, 400], [1919, 1079], [0, 1079]] } ]
+      },
+      "person_loitering": {
+        "rois": [ { "name": "gate", "polygon": [[1000, 450], [1800, 450], [1800, 1060], [1000, 1060]] } ]
+      }
+    }
+  ],
+
+  "processing": {
+    "max_fps": 5.0
+  },
+
+  "model": {
+    "weights": "weights/yolo26l.pt",
+    "device": "auto",
+    "fp16": false,
+    "imgsz": 1280
+  },
+
+  "output": {
+    "endpoint": "ipc:///tmp/object_intrusion.sock",
+    "dir": "output",
+    "log_messages": false,
+    "save_annotated": "none"
+  }
+}
