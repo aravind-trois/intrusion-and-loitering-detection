@@ -94,7 +94,7 @@ def test_message_format():
         "frame_info": {"camera_id": "cam1", "frame_id": "cam1_1", "timestamp": ts.strftime("%Y-%m-%dT%H:%M:%S")},
         "payload_type": "object_intrusion",
         "classwise_object_count": {"people_count": 0, "animal_count": 1},
-        "detections": [{"confidence": 0.95, "event_type": "INTRUSION", "class_id": 16,
+        "detections": [{"confidence": 0.95, "event_type": "INTRUSION", "class_id": 16, "class_name": "dog",
                         "bbox": {"x1": 40.0, "y1": 50.0, "x2": 60.0, "y2": 150.0}}],
     }
 

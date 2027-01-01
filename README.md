@@ -14,10 +14,7 @@ ipc:///tmp/mdm_irm.sock (SUB) --> configured cameras only --> YOLO26l --> box bo
    --> ByteTrack + dwell timer (loitering) --> report interval --> ipc:///tmp/object_intrusion.sock (PUB)
 ```
 
-> **Licence:** Ultralytics (code and YOLO26 weights) is AGPL-3.0, or their paid Enterprise licence.
-> Check which applies before shipping this.
-
-## 1. Setup (Linux, NVIDIA GPU)
+## 1. Setup 
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate

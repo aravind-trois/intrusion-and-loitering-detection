@@ -1,4 +1,4 @@
-"""ZeroMQ input (SUB, many cameras on one socket) and output (PUB, one JSON message per publish).
+"""ZeroMQ input (SUB, many cameras on one socket) and output (PUB, multipart messages).
 
 Input messages are multipart: topic, frame_id, timestamp (epoch ms), image_size, JPEG, radar.
 The receiving thread does almost nothing per message: it looks at the topic, drops frames of
@@ -136,9 +136,13 @@ class ZmqSource:
 
 
 class Publisher:
-    """PUB socket we bind; consumers connect with SUB. One JSON object per message, no topic frame."""
+    """PUB socket we bind; consumers connect with SUB.
 
-    def __init__(self, endpoint: str, ctx: Optional[zmq.Context] = None):
+    Every message is multipart: topic, frame_id, timestamp (epoch ms), JSON payload.
+    """
+
+    def __init__(self, endpoint: str, topic: str, ctx: Optional[zmq.Context] = None):
+        self.topic = topic
         self.ctx = ctx or zmq.Context.instance()
         self._sock = self.ctx.socket(zmq.PUB)
         self._sock.setsockopt(zmq.SNDHWM, 1000)
@@ -146,7 +150,14 @@ class Publisher:
         log.info("publishing on %s", endpoint)
 
     def publish(self, message: dict) -> None:
-        self._sock.send(json.dumps(message, separators=(",", ":")).encode("utf-8"))
+        frame_id = message["frame_info"]["frame_id"]  # cam1_1798780927774
+        camera_id, timestamp = message["frame_info"]["camera_id"], frame_id.rsplit("_", 1)[-1]
+        self._sock.send_multipart([
+            self.topic.format(camera_id=camera_id).encode("utf-8"),
+            frame_id.encode("utf-8"),
+            timestamp.encode("utf-8"),
+            json.dumps(message, separators=(",", ":")).encode("utf-8"),
+        ])
 
     def close(self) -> None:
         self._sock.close(linger=1000)  # give queued messages a second to leave

@@ -135,6 +135,7 @@ EVENT_TYPES = {"person_intrusion": EventCfg, "animal_intrusion": EventCfg, "pers
 @dataclass
 class OutputCfg:
     endpoint: str = "ipc:///tmp/object_intrusion.sock"  # ZeroMQ PUB socket (we bind, consumers connect)
+    topic: str = "object_classification/{camera_id}/inference"  # first part of every message
     dir: str = "output"  # messages.jsonl and annotated/ go here
     log_messages: bool = False  # true: append every published message to <dir>/messages.jsonl
     save_annotated: str = "none"  # none | events (a picture for every published message)
@@ -143,6 +144,12 @@ class OutputCfg:
     def __post_init__(self) -> None:
         if not isinstance(self.endpoint, str) or "://" not in self.endpoint:
             raise ValueError(f"endpoint must look like ipc:///tmp/x.sock or tcp://*:port, got {self.endpoint!r}")
+        if not isinstance(self.topic, str) or "{camera_id}" not in self.topic:
+            raise ValueError(f"topic must be a string containing {{camera_id}}, got {self.topic!r}")
+        try:
+            self.topic.format(camera_id="x")
+        except (KeyError, IndexError, ValueError):
+            raise ValueError(f"topic may only use the {{camera_id}} placeholder, got {self.topic!r}") from None
         if not isinstance(self.log_messages, bool):
             raise ValueError(f"log_messages must be true or false, got {self.log_messages!r}")
         _choice("save_annotated", self.save_annotated, ("none", "events"))

@@ -15,7 +15,7 @@ import cv2
 
 from .analytics import CameraAnalytics, Event
 from .config import Config
-from .detector import PERSON
+from .detector import CLASS_NAMES, PERSON
 from .draw import annotate
 from .tracker import LOW_CONFIDENCE
 from .zmq_io import Frame
@@ -31,6 +31,7 @@ def build_message(camera: str, frame_id: str, timestamp, event: Event) -> dict:
             "confidence": round(d["confidence"], 2),
             "event_type": event.event_type,
             "class_id": d["class_id"],
+            "class_name": CLASS_NAMES[d["class_id"]],
             "bbox": dict(zip(("x1", "y1", "x2", "y2"), (round(v, 1) for v in d["box"]))),
         }
         if "track_id" in d:
@@ -81,7 +82,7 @@ def run(cfg: Config, base_dir: Path = Path("."), detector=None, frames: Optional
     if publisher is None:
         from .zmq_io import Publisher
 
-        publisher = Publisher(cfg.output.endpoint)
+        publisher = Publisher(cfg.output.endpoint, cfg.output.topic)
 
     out_dir = Path(cfg.output.dir)
     if not out_dir.is_absolute():

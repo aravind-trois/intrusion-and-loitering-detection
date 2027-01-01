@@ -1,3 +1,4 @@
+import json
 import threading
 import time
 
@@ -7,7 +8,7 @@ import pytest
 
 zmq = pytest.importorskip("zmq")
 
-from intrusion.config import InputCfg  # noqa: E402
+from intrusion.config import InputCfg, OutputCfg  # noqa: E402
 from intrusion.zmq_io import Publisher, ZmqSource  # noqa: E402
 
 
@@ -129,17 +130,21 @@ def test_stop_ends_iteration(feed):
     assert not t.is_alive()
 
 
-def test_publisher_sends_one_json_message(tmp_path):
+def test_publisher_sends_multipart(tmp_path):
     ctx = zmq.Context()
     ep = f"ipc://{tmp_path}/out.sock"
-    pub = Publisher(ep, ctx)
+    pub = Publisher(ep, OutputCfg().topic, ctx)
     sub = ctx.socket(zmq.SUB)
     sub.setsockopt(zmq.SUBSCRIBE, b"")
     sub.connect(ep)
     time.sleep(0.3)
-    pub.publish({"a": 1, "detections": []})
+    message = {"frame_info": {"camera_id": "cam_a", "frame_id": "cam_a_1798780927774"}}
+    pub.publish(message)
     assert sub.poll(2000)
-    assert sub.recv() == b'{"a":1,"detections":[]}'  # a single frame, no topic
+    topic, frame_id, timestamp, payload = sub.recv_multipart()
+    assert topic == b"object_classification/cam_a/inference"
+    assert (frame_id, timestamp) == (b"cam_a_1798780927774", b"1798780927774")
+    assert json.loads(payload) == message
     sub.close(linger=0)
     pub.close()
     ctx.term()

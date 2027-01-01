@@ -5,6 +5,8 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
+from .detector import CLASS_NAMES
+
 COLORS = {"person_intrusion": (0, 0, 255), "animal_intrusion": (0, 165, 255), "person_loitering": (255, 0, 255)}
 WHITE, BLACK = (255, 255, 255), (0, 0, 0)
 
@@ -33,7 +35,7 @@ def annotate(image: np.ndarray, rois: dict, current: dict, title: str) -> np.nda
         for d in found:
             x1, y1, x2, y2 = (int(v) for v in d["box"])
             cv2.rectangle(out, (x1, y1), (x2, y2), COLORS[name], thick)
-            tag = f"{d['class_id']} {d['confidence']:.2f}"
+            tag = f"{CLASS_NAMES[d['class_id']]} {d['confidence']:.2f}"
             if "track_id" in d:
                 tag += f" id{d['track_id']} {d['dwell_seconds']:.0f}s"
             text_box(out, tag, x1, y1 - int(25 * ui), 0.5 * ui, COLORS[name])
